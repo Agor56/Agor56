@@ -90,6 +90,24 @@ Cut: ffmpeg-normalize (FFmpeg's built-in `loudnorm` filter already hits -14 LUFS
 | Sourcing | yt-dlp |
 | Voiceover | Kokoro |
 
+## Inventory (checked 2026-12-01, cloud session)
+
+Your own computer was not connected, so tools installed there (yt-dlp, Kokoro) could not be checked.
+
+**Ready now**
+- Cloud container: FFmpeg, auto-editor, Node 22, Python 3.13, Playwright + Chromium. 4 CPUs, 15 GB RAM, no GPU.
+- Captions / Mirage (via Composio, connected): styled captions, TTS, talking-head video from a photo plus audio.
+- ElevenLabs: Hebrew TTS, transcription, image and video generation.
+- Posting: Zernio, Metricool, Postiz, Instagram and Telegram (Composio).
+- Skills: anton-goril-content-team, hooks-generator, hook-library-hebrew, youtube-thumbnail-design-system, usefastlane-ai (needs an API key).
+
+**Blocked in the cloud environment**: huggingface.co, openaipublic.azureedge.net and download.pytorch.org.
+That stops the Whisper, WhisperX, DeepFilterNet, rembg and RVM model downloads. YouTube is also blocked,
+so run yt-dlp on your own machine.
+
+**Hebrew warning**: Kokoro has no Hebrew (en, es, fr, hi, it, ja, pt-br, zh only). Use ElevenLabs for Hebrew voiceover.
+For Hebrew captions, use the ivrit.ai Whisper models (Hebrew fine-tunes) with faster-whisper instead of stock Whisper.
+
 ## Redundancies worth trimming
 
 - **Whisper + WhisperX**: WhisperX already wraps Whisper. Keep WhisperX (or faster-whisper).
