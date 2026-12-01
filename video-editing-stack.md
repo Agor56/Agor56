@@ -57,6 +57,39 @@ Bad audio kills a video faster than plain visuals.
 
 Also: voiceover/TTS. You already have ElevenLabs connected; open-source options are Kokoro and F5-TTS.
 
+## Winners: one per tier (the ones we were missing)
+
+| Tier | Winner | Runner-up | Why it wins |
+|---|---|---|---|
+| Audio | DeepFilterNet | Demucs | Clean voice matters most. Runs on CPU in real time, one command |
+| Video cleanup | RobustVideoMatting | SAM 2 | Removes the background around a person automatically and without flicker. SAM 2 is stronger but needs you to click on what to keep |
+| Reframe 9:16 | MediaPipe | none | Only real free option for face-tracked vertical crops |
+| Shot detection | PySceneDetect | none | Standard tool, CLI and Python, outputs timecodes FFmpeg can use |
+| Enhance | Real-ESRGAN | RIFE | Upscaling bad clips is needed more often than slow-mo |
+| Handoff to NLE | OpenTimelineIO | none | Industry standard; opens in Premiere, Resolve and Final Cut |
+| Sourcing | yt-dlp | none | No real competitor |
+| Voiceover | Kokoro | F5-TTS | Free, small, runs on CPU (ElevenLabs is already connected for paid quality) |
+
+Cut: ffmpeg-normalize (FFmpeg's built-in `loudnorm` filter already hits -14 LUFS) and MoviePy (FFmpeg + Remotion cover it).
+
+## Final lean stack (one per tier, original + missing)
+
+| Tier | Pick |
+|---|---|
+| Motion | GSAP |
+| 3D | React Three Fiber |
+| Render | Remotion |
+| Cut | FFmpeg + auto-editor |
+| Captions | WhisperX |
+| Audio | DeepFilterNet |
+| Video cleanup | RobustVideoMatting (replaces rembg) |
+| Reframe | MediaPipe |
+| Shots | PySceneDetect |
+| Enhance | Real-ESRGAN |
+| Handoff | OpenTimelineIO |
+| Sourcing | yt-dlp |
+| Voiceover | Kokoro |
+
 ## Redundancies worth trimming
 
 - **Whisper + WhisperX**: WhisperX already wraps Whisper. Keep WhisperX (or faster-whisper).
