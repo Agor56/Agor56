@@ -7,6 +7,7 @@ Three vertical (1080x1920) Three.js scenes rendered to MP4 without a GPU.
 ANG=1.25 node render.js statue.html 5 rise.mp4    # statue rises out of a glowing edge
 node render.js column.html 6 column.mp4           # marble column assembles itself
 node render.js runner.html 4 run.mp4              # rigged marble figure runs past columns
+OPT="look=robot" node render.js runner.html 4 robot.mp4   # or person, gold, hologram
 node render.js statue.html 5 x 25,85,145          # preview frames only
 ```
 
