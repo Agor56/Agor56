@@ -1,0 +1,17 @@
+{
+  "name": "motion-graphics",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fontsource/heebo": "5.3.1",
+    "@remotion/cli": "4.0.551",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.551"
+  },
+  "scripts": {
+    "prep": "./prep.sh",
+    "studio": "remotion studio src/index.jsx",
+    "render": "remotion render src/index.jsx Reel out/reel.mp4"
+  }
+}

@@ -91,10 +91,10 @@ await Promise.all([get('box.json', 'json'), get('pos.bin', 'arrayBuffer'), get('
   const m = new THREE.Mesh(g, marble(4, [0, 6, 0])); m.position.set(0, .085, .03); m.rotation.x = -.08; m.castShadow = m.receiveShadow = true; bone.head.add(m);
 }).catch(() => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), marble(4)); m.scale.set(.078, .115, .095); m.position.set(0, .1, .02); m.castShadow = true; bone.head.add(m); });
 
-// ---------- other characters on the same skeleton: ?look=person|robot|gold|hologram ----------
+// ---------- other characters on the same skeleton: ?look=person|robot|gold|hologram|bones ----------
 const LOOK = Q.get('look');
 if (LOOK) {
-  const bg = { person: 0xf2b84b, robot: 0x10151f, gold: 0x14100c, hologram: 0x03070d }[LOOK]; sc.background = new THREE.Color(bg); sc.fog = new THREE.Fog(bg, 5, 17); kilt.visible = false; bone.hips.children.filter(c => c.isMesh).forEach(c => c.visible = false); bone.head.children.slice().forEach(c => bone.head.remove(c));
+  const bg = { person: 0xf2b84b, robot: 0x10151f, gold: 0x14100c, hologram: 0x03070d, bones: 0x03070d }[LOOK]; sc.background = new THREE.Color(bg); sc.fog = new THREE.Fog(bg, 5, 17); kilt.visible = false; bone.hips.children.filter(c => c.isMesh).forEach(c => c.visible = false); bone.head.children.slice().forEach(c => bone.head.remove(c));
   const std = o => new THREE.MeshStandardMaterial(o), put = (b, g, m, p, sc3 = [1, 1, 1], rot = [0, 0, 0]) => { const q = new THREE.Mesh(g, m); q.position.set(...p); q.scale.set(...sc3); q.rotation.set(...rot); q.castShadow = q.receiveShadow = true; bone[b].add(q); return q; }, ball = new THREE.SphereGeometry(1, 48, 32);
   if (LOOK == 'person') { // clothes are painted by height on the rest pose, then puffed out a little
     const m = std({ roughness: .75 }); m.onBeforeCompile = q => { q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vR;').replace('#include <begin_vertex>', `vR=position;float cloth=max(step(.13,position.y)*step(position.y,1.5)*step(abs(position.x),.475),step(position.y,.1));float loose=step(.93,position.y)*.016+.012;vec3 transformed=position+normal*cloth*loose;`); q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vR;').replace('#include <color_fragment>', `vec3 skin=vec3(.72,.43,.28),top=vec3(.05,.16,.62),leg=vec3(.035,.04,.06),shoe=vec3(.9);vec3 c=skin;float ax=abs(vR.x);if(vR.y<.03)c=vec3(.85,.12,.08);else if(vR.y<.1)c=shoe;else if(vR.y<.13)c=skin;else if(vR.y<.965&&ax<.3)c=leg;else if(vR.y<1.5&&ax<.475)c=top;if(ax<.3&&abs(vR.y-.98)<.014)c=top*.55;diffuseColor.rgb=c;`); }; body.material = m;
@@ -108,6 +108,10 @@ if (LOOK) {
     for (const [S, k] of [['L', 1], ['R', -1]]) { const limb = (b, to, r1, r2) => { const d = new THREE.Vector3(...to), l = d.length(), q = put(b, new THREE.CylinderGeometry(r1, r2, l * .66, 40, 1), shell, d.clone().multiplyScalar(.5).toArray()); q.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), d.normalize()); }, dl = (a, b) => J[b].map((v, i) => v - J[a][i]); limb('thigh' + S, dl('thigh' + S, 'shin' + S), .102, .076); limb('shin' + S, dl('shin' + S, 'foot' + S), .077, .05); limb('arm' + S, dl('arm' + S, 'fore' + S), .073, .06); limb('fore' + S, dl('fore' + S, 'hand' + S), .064, .044); put('arm' + S, ball, shell, [0, 0, 0], [.083, .083, .083]); put('shin' + S, ball, glow, [.056 * k, 0, 0], [.012, .024, .024]); put('foot' + S, ball, shell, [0, -.04, .05], [.055, .045, .125]); }
   } else if (LOOK == 'gold') { body.material = std({ color: 0xffb43c, metalness: 1, roughness: .2 }); sc.environmentIntensity = .9; put('head', ball, body.material, [0, .1, .015], [.085, .118, .1]); }
   else { body.material = new THREE.MeshBasicMaterial({ color: 0x1fb6ff, wireframe: true, transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false }); body.castShadow = false; const q = put('head', ball, body.material, [0, .1, .015], [.085, .118, .1]); q.castShadow = false; }
+  if (LOOK == 'bones') { // show the skeleton through the body
+    body.material.opacity = .07; const hot = new THREE.MeshBasicMaterial({ color: 0xff6a2b });
+    for (const n of names) { put(n, ball, hot, [0, 0, 0], [.026, .026, .026]).castShadow = false; if (!PAR[n]) continue; const d = bone[n].position.clone(), q = put(PAR[n], new THREE.CylinderGeometry(.011, .011, d.length(), 12), hot, d.clone().multiplyScalar(.5).toArray()); q.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); q.castShadow = false; }
+  }
 }
 
 // ---------- run cycle ----------

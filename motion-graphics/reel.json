@@ -1,0 +1,22 @@
+{
+  "video": null,
+  "seconds": 26.6,
+  "beats": [
+    { "type": "hook", "from": 0, "to": 3.6, "big": "הפסל הזה רץ", "strip": "אף אחד לא פתח תוכנת תלת-ממד", "media": "runner.mp4" },
+    { "type": "prompt", "from": 3.6, "to": 7.8, "app": "Claude Opus 5.6", "prompt": "make him run", "code": ["const J = { hips: [0, .95, 0],", "  spine: [0, 1.08, 0], ...", "bone['thigh'+s].rotation.x", "  = -rad(thigh(p));"] },
+    { "type": "question", "from": 7.8, "to": 10.2, "small": "רגע. איך פסל מאבן", "bend": "מתכופף?" },
+    { "type": "steps", "from": 10.2, "to": 15.8, "items": ["פיסל גוף", "שם בפנים שלד", "לימד אותו לרוץ"] },
+    { "type": "looks", "from": 15.8, "to": 20.6, "label": "דמויות", "sub": "שלד אחד" },
+    { "type": "catch", "from": 20.6, "to": 23.4, "still": "fist.jpg", "point": [826, 769], "note": "הידיים עדיין אגרופים" },
+    { "type": "cta", "from": 23.4, "to": 26.6, "keyword": "פסל" }
+  ],
+  "captions": [
+    { "from": 3.8, "to": 5.6, "text": "כתבתי לקלוד מה אני רוצה" },
+    { "from": 5.8, "to": 7.6, "text": "הוא בנה הכול בקוד", "hot": ["בקוד"] },
+    { "from": 15.9, "to": 17.8, "text": "אבל הקטע החזק הוא לא הפסל" },
+    { "from": 17.9, "to": 20.4, "text": "אותו שלד מתאים לחמש דמויות", "hot": ["לחמש"] },
+    { "from": 20.7, "to": 21.8, "text": "הוא לא מושלם" },
+    { "from": 23.5, "to": 24.6, "text": "תגיב פסל", "hot": ["פסל"] },
+    { "from": 24.7, "to": 26.4, "text": "ואשלח לך את הקוד" }
+  ]
+}
