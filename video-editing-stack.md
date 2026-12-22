@@ -108,6 +108,26 @@ so run yt-dlp on your own machine.
 **Hebrew warning**: Kokoro has no Hebrew (en, es, fr, hi, it, ja, pt-br, zh only). Use ElevenLabs for Hebrew voiceover.
 For Hebrew captions, use the ivrit.ai Whisper models (Hebrew fine-tunes) with faster-whisper instead of stock Whisper.
 
+## 3D setup check: "Build, fight, rise" (2026-12-22)
+
+| Tool in that setup | Status for us | Notes |
+|---|---|---|
+| Claude Code | Have | Writes the scenes |
+| Three.js | Have, tested | Renders in the cloud without a GPU, about 0.5 s per 1080x1920 frame for a simple scene |
+| Three D Scans | Allowed and tested | Free statue downloads. No written licence found on the pages checked, so confirm before paid or ad use |
+| Poly Haven | Allowed and tested | 877 textures, all CC0 (free for commercial use) |
+| ElevenLabs music | Have, not run | Estimate for one track: 750 credits, about $0.15 |
+| FSD50K | Skip | 24.7 GB, and about 6,000 clips are non-commercial (CC-BY-NC). Use ElevenLabs sound effects |
+| FFmpeg | Have, tested | |
+| HyperFrames / Remotion | Not installed | Only needed for text and motion graphics; pick one (Remotion) |
+| HeyGen | Have through ElevenLabs, not run | HeyGen Avatar 4 and 6 are listed there, no separate account needed |
+
+Working scenes and render script: `3d-starter/`.
+
+**ElevenLabs also lists paid stand-ins for tools whose downloads are blocked in the cloud:** Voice Isolator
+(DeepFilterNet), VEED video background removal (RobustVideoMatting), Topaz video upscale (Real-ESRGAN)
+and Scribe word timestamps (WhisperX).
+
 ## Redundancies worth trimming
 
 - **Whisper + WhisperX**: WhisperX already wraps Whisper. Keep WhisperX (or faster-whisper).

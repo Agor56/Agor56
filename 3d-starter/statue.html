@@ -1,0 +1,44 @@
+<!doctype html><style>body{margin:0;background:#000}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+let s=11;const R=()=>(s=(s*16807)%2147483647)/2147483647;const W=1080,H=1920;
+const r=new THREE.WebGLRenderer({preserveDrawingBuffer:true,antialias:true});r.setSize(W,H);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;r.toneMapping=THREE.ACESFilmicToneMapping;document.body.append(r.domElement);
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x0a090b);sc.fog=new THREE.FogExp2(0x0a090b,.05);
+sc.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;sc.environmentIntensity=.16;
+const cam=new THREE.PerspectiveCamera(34,W/H,.1,80);
+const key=new THREE.DirectionalLight(0xffd6a2,5.2);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-4,right:4,top:5,bottom:-4});key.shadow.bias=-.0008;key.shadow.normalBias=.02;sc.add(key);
+const rim=new THREE.DirectionalLight(0x7fa6ff,3.2);sc.add(rim);
+const L=new THREE.TextureLoader(),tx=async(u,c)=>{const t=await L.loadAsync(u);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;if(c)t.colorSpace=THREE.SRGBColorSpace;return t};
+const [D,box,P,I]=await Promise.all([tx('/a/diff.jpg',1),fetch('/a/box.json').then(x=>x.json()),fetch('/a/pos.bin').then(x=>x.arrayBuffer()),fetch('/a/idx.bin').then(x=>x.arrayBuffer())]);
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(I),1));
+const k=5/(box.mx[1]-box.mn[1]);g.translate(-(box.mx[0]+box.mn[0])/2,-box.mn[1],-(box.mx[2]+box.mn[2])/2);g.scale(k,k,k);g.computeVertexNormals();
+const U={uH:{value:0},uT:{value:D}};
+const patch=(m,shade)=>{m.onBeforeCompile=q=>{Object.assign(q.uniforms,U);
+ q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vP;varying vec3 vN2;').replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;'+(shade?'vN2=normal;':'vN2=vec3(0.);'));
+ q.fragmentShader=q.fragmentShader.replace('#include <common>',`#include <common>
+ varying vec3 vP;varying vec3 vN2;uniform float uH;uniform sampler2D uT;
+ float hh(vec3 p){return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.5);}
+ float nn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1,1,1)),f.x),f.y),f.z);}
+ float edge(){return uH-(vP.y+.55*nn(vP*3.)+.2*nn(vP*11.));}`).replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nfloat ed=edge();if(ed<0.)discard;');
+ if(shade)q.fragmentShader=q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ vec3 w=pow(abs(normalize(vN2)),vec3(4.));w/=w.x+w.y+w.z;vec3 tc=texture2D(uT,vP.zy*.42).rgb*w.x+texture2D(uT,vP.xz*.42).rgb*w.y+texture2D(uT,vP.xy*.42).rgb*w.z;
+ diffuseColor.rgb=mix(vec3(dot(tc,vec3(.33))),tc,.5)*.95;`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(1.,.36,.07)*(7.*exp(-ed*26.)+.5*exp(-ed*5.))*step(uH,5.9);');};return m};
+const st=new THREE.Mesh(g,patch(new THREE.MeshStandardMaterial({roughness:.5,side:THREE.DoubleSide}),true));st.castShadow=st.receiveShadow=true;st.customDepthMaterial=patch(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}),false);sc.add(st);
+const fl=new THREE.Mesh(new THREE.CircleGeometry(40,64),new THREE.MeshStandardMaterial({color:0x2a2521,roughness:.92}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;sc.add(fl);
+const glow=new THREE.PointLight(0xff7a2a,0,6,1.6);sc.add(glow);
+const N=900,ep=new Float32Array(N*3),em=[];for(let i=0;i<N;i++)em.push({b:R(),a:R()*6.28,r:.25+R()*.75,l:.7+R()*1.3,v:.5+R()*1.1,w:R()*6});const eg=new THREE.BufferGeometry();eg.setAttribute('position',new THREE.BufferAttribute(ep,3));const pm=new THREE.PointsMaterial({color:0xff9a4a,size:.026,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});sc.add(new THREE.Points(eg,pm));
+const comp=new EffectComposer(r);comp.addPass(new RenderPass(sc,cam));comp.addPass(new UnrealBloomPass(new THREE.Vector2(W/2,H/2),.4,.6,.95));comp.addPass(new OutputPass());
+const off=+(new URLSearchParams(location.search).get('a')||0);
+const RISE=3.4;window.frame=(t,ang)=>{const u=Math.min(1,t/RISE),h=u*u*(3-2*u)*6;U.uH.value=h;const y=Math.min(h-.35,5);
+ for(let i=0;i<N;i++){const e=em[i],born=.15+e.b*(RISE-.2),q=t-born;if(q<0||q>e.l){ep[i*3+1]=-50;continue}const bu=born/RISE,by=Math.min(bu*bu*(3-2*bu)*6-.3,5),rr=e.r*.8+q*.25;ep[i*3]=Math.cos(e.a+q*.6)*rr;ep[i*3+1]=by+q*e.v;ep[i*3+2]=Math.sin(e.a+q*.6)*rr}eg.attributes.position.needsUpdate=true;
+ glow.position.set(0,y,1.2);glow.intensity=t<RISE?14:14*Math.exp(-(t-RISE)*5);
+ const z=t/5,sm=z*z*(3-2*z),a=(ang??(off-.9+sm*1.25)),ds=10.6-1.2*sm;cam.position.set(Math.sin(a)*ds,1.1+1.9*sm,Math.cos(a)*ds);cam.lookAt(0,2.45,0);
+ const f=off;key.position.set(Math.sin(f+.75)*7,7.5,Math.cos(f+.75)*7);rim.position.set(Math.sin(f+3.7)*7,5,Math.cos(f+3.7)*7);comp.render();return r.domElement.toDataURL('image/jpeg',.94)};
+window.ready=true;
+</script>
