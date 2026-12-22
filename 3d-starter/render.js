@@ -12,8 +12,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const open = async () => {
     const p = await b.newPage(); p.on('pageerror', e => console.error(e.message));
-    await p.goto(`http://127.0.0.1:${srv.address().port}/${scene}?a=${process.env.ANG || 0}`);
-    await p.waitForFunction('window.ready', null, { timeout: 90000 }); return p;
+    await p.goto(`http://127.0.0.1:${srv.address().port}/${scene}?a=${process.env.ANG || 0}&${process.env.OPT || ""}`);
+    await p.waitForFunction('window.ready', null, { timeout: 90000 }); if (process.env.OPT) console.log(await p.evaluate("JSON.stringify(window.info||{})")); return p;
   };
   const shot = async (p, i) => Buffer.from((await p.evaluate(t => window.frame(t), i / FPS)).split(',')[1], 'base64');
   if (list) { const p = await open(); for (const i of list.split(',').map(Number)) fs.writeFileSync(`preview-${i}.jpg`, await shot(p, i)); }
