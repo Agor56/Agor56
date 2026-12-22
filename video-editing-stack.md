@@ -119,7 +119,7 @@ For Hebrew captions, use the ivrit.ai Whisper models (Hebrew fine-tunes) with fa
 | ElevenLabs music | Have, not run | Estimate for one track: 750 credits, about $0.15 |
 | FSD50K | Skip | 24.7 GB, and about 6,000 clips are non-commercial (CC-BY-NC). Use ElevenLabs sound effects |
 | FFmpeg | Have, tested | |
-| HyperFrames / Remotion | Not installed | Only needed for text and motion graphics; pick one (Remotion) |
+| Remotion | Installed in `motion-graphics/` | Hebrew talking-head motion graphics; HyperFrames not needed |
 | HeyGen | Have through ElevenLabs, not run | HeyGen Avatar 4 and 6 are listed there, no separate account needed |
 
 Working scenes and render script: `3d-starter/`.
